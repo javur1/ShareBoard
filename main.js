@@ -3,9 +3,9 @@ const container = document.getElementById("boardContainer");
 canvas.height = container.clientHeight;
 canvas.width = container.clientWidth;
 
+let imageData = null;
 
-
-let context = canvas.getContext("2d", {willReadFrequently: true});
+let context = canvas.getContext("2d", { willReadFrequently: true });
 //let dpi =4;
 //let cellSize =5;
 //let pressed = false;
@@ -20,21 +20,27 @@ context.fillRect(0, 0, canvas.width, canvas.height);
 
 let draw_color = "black";
 let draw_width = "7";
-let is_drawing=false;
+let is_drawing = false;
 
-canvas.addEventListener("touchstart",start,false);
-canvas.addEventListener("touchmove",draw,false);
-canvas.addEventListener("mousedown",start,false);
-canvas.addEventListener("mousemove",draw,false);
-canvas.addEventListener("touchend",stop,false);
-canvas.addEventListener("mouseup",stop,false);
+canvas.addEventListener("touchstart", start, false);
+canvas.addEventListener("touchmove", draw, false);
+canvas.addEventListener("mousedown", start, false);
+canvas.addEventListener("mousemove", draw, false);
+canvas.addEventListener("touchend", stop, false);
+canvas.addEventListener("mouseup", stop, false);
+window.addEventListener("resize", () => {
+    container.clientHeight = window.innerHeight * 0.8;
+    container.clientWidth = window.innerWidth * 0.8;
+    canvas.height = container.clientHeight;
+    canvas.width = container.clientWidth;
+
+    context.putImageData(imageData, 0, 0);
+});
 
 let restore_array = [];
 let index = -1;
 
-
 // draw Grid
-
 
 /* function drawGrid() {
    context.save();
@@ -61,7 +67,6 @@ let index = -1;
    context.restore();
  } */
 
-
 // Drawing strokes functions
 function start(event) {
     is_drawing = true;
@@ -84,6 +89,9 @@ function draw(event) {
         context.lineCap = "round";
         context.lineJoin = "round";
         context.stroke();
+
+        imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+        console.log(imageData);
     }
     //event.preventDefault();
 }
@@ -96,20 +104,20 @@ function stop(event) {
     }
     //event.preventDefault();
     //save last drawing
-    if ( event.type != 'mouseout' ){
-        restore_array.push(context.getImageData(0, 0, canvas.width, canvas.height));
-        index +=1;
+    if (event.type != "mouseout") {
+        restore_array.push(
+            context.getImageData(0, 0, canvas.width, canvas.height)
+        );
+        index += 1;
     }
-    
 }
-
 
 let start_background_color = "white";
 //clear canvas
 function clear_canvas() {
     context.fillStyle = start_background_color;
-    context.clearRect(0,0,canvas.width,canvas.height);
-    context.fillRect(0,0,canvas.width,canvas.height);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillRect(0, 0, canvas.width, canvas.height);
 
     restore_array = [];
     index = -1;
@@ -119,15 +127,14 @@ function clear_canvas() {
 function undo_last() {
     if (index <= 0) {
         clear_canvas();
-
     } else {
         index -= 1;
         restore_array.pop();
-        context.putImageData(restore_array[index],0,0);
+        context.putImageData(restore_array[index], 0, 0);
     }
 }
 
 //Color funtions
 function change_color(element) {
-    draw_color=element
+    draw_color = element;
 }
